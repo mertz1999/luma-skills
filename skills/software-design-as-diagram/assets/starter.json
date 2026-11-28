@@ -1,0 +1,137 @@
+{
+  "title": "Document library architecture",
+  "project": "Example workspace",
+  "canvas": { "width": 1010, "height": 455 },
+  "lanes": [
+    [24, "Read path"],
+    [237, "Publishing path"]
+  ],
+  "nodes": [
+    {
+      "id": "website",
+      "x": 43,
+      "y": 66,
+      "h": 124,
+      "type": "browser",
+      "icon": "layers",
+      "tag": "Browser",
+      "title": "Library website",
+      "copy": "Browses the catalog and opens published documents.",
+      "intro": "Visitors can open published documents by ID.",
+      "code": [["Example catalog request", "GET /documents/example"]]
+    },
+    {
+      "id": "catalog",
+      "x": 364,
+      "y": 66,
+      "h": 124,
+      "type": "app",
+      "icon": "filter",
+      "tag": "Application",
+      "title": "Catalog API",
+      "copy": "Looks up documents and filters unpublished records.",
+      "sections": [
+        [
+          "Responses",
+          [
+            "Returns the title and content for published records.",
+            "Returns a missing-document response for drafts and unknown IDs."
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "records",
+      "x": 685,
+      "y": 66,
+      "h": 124,
+      "type": "store",
+      "icon": "db",
+      "tag": "Storage",
+      "title": "Document store",
+      "copy": "Persists content and publication state."
+    },
+    {
+      "id": "editor",
+      "x": 43,
+      "y": 282,
+      "h": 124,
+      "type": "browser",
+      "icon": "note",
+      "tag": "Browser",
+      "title": "Editor workspace",
+      "copy": "Edits drafts and requests publication."
+    },
+    {
+      "id": "publish",
+      "x": 364,
+      "y": 282,
+      "h": 124,
+      "type": "write",
+      "icon": "check",
+      "tag": "Confirmed action",
+      "title": "Publish a document",
+      "copy": "Checks the revision and records the publication.",
+      "sections": [
+        [
+          "Before publishing",
+          [
+            "The editor must confirm the specific draft revision.",
+            "A stale revision returns a conflict."
+          ]
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "request",
+      "from": "website",
+      "to": "catalog",
+      "sideFrom": "r",
+      "sideTo": "l",
+      "type": "main"
+    },
+    {
+      "id": "lookup",
+      "from": "catalog",
+      "to": "records",
+      "sideFrom": "r",
+      "sideTo": "l",
+      "type": "main"
+    },
+    {
+      "id": "confirm",
+      "from": "editor",
+      "to": "publish",
+      "sideFrom": "r",
+      "sideTo": "l",
+      "type": "write"
+    },
+    {
+      "id": "save",
+      "from": "publish",
+      "to": "records",
+      "sideFrom": "r",
+      "sideTo": "b",
+      "type": "write",
+      "label": "Save revision",
+      "via": [[826, 344]],
+      "labelAt": [830, 328]
+    }
+  ],
+  "traces": [
+    {
+      "id": "read",
+      "label": "Read a published document",
+      "edges": ["request", "lookup"],
+      "text": "The catalog reads the record and returns it only when it has been published."
+    },
+    {
+      "id": "write",
+      "label": "Publish a draft",
+      "edges": ["confirm", "save"],
+      "text": "The editor confirms a revision before the application publishes it."
+    }
+  ]
+}

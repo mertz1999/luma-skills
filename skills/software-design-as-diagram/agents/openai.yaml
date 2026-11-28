@@ -1,0 +1,3 @@
+interface:
+  display_name: "Software Design as Diagram"
+  short_description: "Build interactive architecture diagrams as one HTML file"
