@@ -5,6 +5,7 @@ Reusable skills for Codex and Claude Code. Each skill lives in its own folder un
 | Skill | What it does |
 | --- | --- |
 | [Software Design as Diagram](skills/software-design-as-diagram/README.md) | Creates a standalone interactive HTML diagram from a repository's architecture or workflow. |
+| [System Workflow Visualizer](skills/system-workflow-visualizer/SKILL.md) | Maps a bounded software workflow from implementation evidence, including guards, alternate outcomes, failures, retries, and manual paths, then renders animated PR Lens SVGs or a self-contained HTML gallery. |
 
 ## Install
 
