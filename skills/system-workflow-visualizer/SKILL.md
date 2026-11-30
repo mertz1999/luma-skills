@@ -15,7 +15,7 @@ Create exactly one persistent deliverable for each requested workflow:
 <repository-root>/.diagrams-luma/<descriptive-kebab-case-name>.html
 ```
 
-The HTML must be self-contained and open directly from disk. Treat the PR Lens graph, ledger, manifest, and SVGs as temporary build artifacts outside the repository. Do not create `.pr-lens/` in the target repository, push a canvas, publish, upload, attach, commit, or push unless the user separately asks for that action. Do not overwrite an existing diagram unless the request is clearly an update to it.
+The HTML must be self-contained and open directly from disk. Every embedded diagram must support fullscreen viewing, button and mouse-wheel zoom, mouse-drag panning, and reset-to-fit. Treat the PR Lens graph, ledger, manifest, and SVGs as temporary build artifacts outside the repository. Do not create `.pr-lens/` in the target repository, push a canvas, publish, upload, attach, commit, or push unless the user separately asks for that action. Do not overwrite an existing diagram unless the request is clearly an update to it.
 
 ## Establish the boundary
 
@@ -108,7 +108,7 @@ node "<skill-dir>/scripts/build_gallery.mjs" \
   "$diagram_repo_root/.diagrams-luma/<workflow-name>.html"
 ```
 
-The builder creates `.diagrams-luma/` when needed and embeds the light/dark SVG pairs and walkthrough into one offline HTML file. Open the file to verify it, then hand back that path as the only diagram deliverable. Temporary build artifacts must not be presented as additional outputs.
+The builder creates `.diagrams-luma/` when needed and embeds the light/dark SVG pairs, walkthrough, and interaction code into one offline HTML file. Open the file and verify fullscreen, zoom, pan, and reset on a representative diagram, then hand back that path as the only diagram deliverable. Temporary build artifacts must not be presented as additional outputs.
 
 ## Explain how rendering works
 
