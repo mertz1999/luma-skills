@@ -1,4 +1,4 @@
 interface:
   display_name: "System Workflow Visualizer"
-  short_description: "Map complete software workflows as animated diagrams"
-  default_prompt: "Use $system-workflow-visualizer to map this subsystem end to end, including guards, failures, retries, and manual paths."
+  short_description: "Save complete workflow diagrams as one offline HTML file"
+  default_prompt: "Use $system-workflow-visualizer to map this subsystem end to end, including guards, failures, retries, and manual paths, and save the final HTML under .diagrams-luma/."

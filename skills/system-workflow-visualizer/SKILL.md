@@ -1,11 +1,21 @@
 ---
 name: system-workflow-visualizer
-description: Map a selected part of a software system end to end from code, tests, schemas, and runtime evidence, including success, validation, mismatch/deny, retry, timeout, stale-result, manual, persistence, and failure paths, then render it as animated PR Lens SVGs and optionally one self-contained HTML gallery. Use for requests to explain or visualize how a subsystem, request, job, integration, or operational workflow actually works. Do not use for speculative business processes with no implementation evidence.
+description: Map a selected part of a software system end to end from code, tests, schemas, and runtime evidence, including success, validation, mismatch/deny, retry, timeout, stale-result, manual, persistence, and failure paths, then save one self-contained HTML diagram under the repository's `.diagrams-luma/` folder. Use for requests to explain or visualize how a subsystem, request, job, integration, or operational workflow actually works. Do not use for speculative business processes with no implementation evidence.
 ---
 
 # System Workflow Visualizer
 
 Produce an evidence-backed workflow that is complete for the selected boundary, not merely an attractive happy-path diagram.
+
+## Output contract
+
+Create exactly one persistent deliverable for each requested workflow:
+
+```text
+<repository-root>/.diagrams-luma/<descriptive-kebab-case-name>.html
+```
+
+The HTML must be self-contained and open directly from disk. Treat the PR Lens graph, ledger, manifest, and SVGs as temporary build artifacts outside the repository. Do not create `.pr-lens/` in the target repository, push a canvas, publish, upload, attach, commit, or push unless the user separately asks for that action. Do not overwrite an existing diagram unless the request is clearly an update to it.
 
 ## Establish the boundary
 
@@ -21,7 +31,7 @@ Never infer a control-flow branch from names or folder structure alone.
 
 ## Build the coverage ledger first
 
-Read [references/workflow-coverage.md](references/workflow-coverage.md), then write `.pr-lens/workflow-coverage.md`. Record evidence for each applicable category and mark it `present`, `absent by evidence`, `out of scope`, or `unknown`.
+Read [references/workflow-coverage.md](references/workflow-coverage.md), then write the ledger to `<work-dir>/workflow-coverage.md`, where `<work-dir>` is a newly created temporary directory outside the repository. Record evidence for each applicable category and mark it `present`, `absent by evidence`, `out of scope`, or `unknown`.
 
 Do not render while a material category is `unknown`. Inspect more evidence or ask the user. The ledger is complete only when every terminal state and every externally visible side effect is accounted for.
 
@@ -48,7 +58,7 @@ npx @coldtea/pr-lens-cli@latest skill
 npx @coldtea/pr-lens-cli@latest skill references
 ```
 
-Write `.pr-lens/graph.json` using the current contract.
+Write `<work-dir>/graph.json` using the current contract.
 
 Modeling rules that preserve completeness:
 
@@ -72,11 +82,11 @@ Do not end on a recap. End on the final real state change or outcome.
 ## Validate, render, and audit completeness
 
 ```bash
-npx @coldtea/pr-lens-cli@latest validate .pr-lens/graph.json
-npx @coldtea/pr-lens-cli@latest render .pr-lens/graph.json
+npx @coldtea/pr-lens-cli@latest validate "<work-dir>/graph.json"
+npx @coldtea/pr-lens-cli@latest render "<work-dir>/graph.json" --out "<work-dir>/rendered"
 ```
 
-Fix every validation error. Then cross-check `.pr-lens/workflow-coverage.md` against the rendered graph:
+Fix every validation error. Then cross-check `<work-dir>/workflow-coverage.md` against the rendered graph:
 
 - The branch inventory has no unmapped material branch.
 - Every `present` guard has pass and non-pass outcomes.
@@ -87,16 +97,18 @@ Fix every validation error. Then cross-check `.pr-lens/workflow-coverage.md` aga
 
 Inspect at least the overview, every branch-heavy child view, the data flows, and the walkthrough embed. A valid document can still be incomplete.
 
-## Package the result
+## Package the single result
 
-The SVG files and manifest are the primary output. When the user wants one portable file, run:
+Resolve the target repository root, choose a descriptive kebab-case filename, and run:
 
 ```bash
+diagram_repo_root="$(git rev-parse --show-toplevel)"
 node "<skill-dir>/scripts/build_gallery.mjs" \
-  .pr-lens/<drawing>/manifest.json .pr-lens/system-workflow.html
+  "<work-dir>/rendered/manifest.json" \
+  "$diagram_repo_root/.diagrams-luma/<workflow-name>.html"
 ```
 
-This embeds the light/dark SVG pairs and walkthrough into one offline HTML gallery. Do not publish, attach to a pull request, send, or upload anything unless the user asked for that external action.
+The builder creates `.diagrams-luma/` when needed and embeds the light/dark SVG pairs and walkthrough into one offline HTML file. Open the file to verify it, then hand back that path as the only diagram deliverable. Temporary build artifacts must not be presented as additional outputs.
 
 ## Explain how rendering works
 
